@@ -2,7 +2,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,7 +41,6 @@ export default function PaymentSuccessScreen() {
     String(status || (token ? 'SUCCESS' : 'PENDING'))
   );
   const [currentToken, setCurrentToken] = useState(String(token || ''));
-  const redirectRef = useRef(false);
 
   const normalizeStatus = (value: unknown) => String(value || '').trim().toUpperCase();
   const statusUpper = normalizeStatus(currentStatus);
@@ -121,20 +120,6 @@ export default function PaymentSuccessScreen() {
     }, [ref, isSuccess, currentStatus])
   );
 
-  useEffect(() => {
-    if (!isSuccess || redirectRef.current) return;
-    redirectRef.current = true;
-    const timer = setTimeout(() => {
-      router.replace({
-        pathname: '/(main)/history',
-        params: {
-          ...(roomId && String(roomId).trim() ? { roomId: String(roomId).trim() } : {}),
-          ...(ref && String(ref).trim() ? { openRef: String(ref).trim() } : {}),
-        },
-      });
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [isSuccess, ref, roomId, router]);
 
   const handleBack = () => {
     router.replace('/(main)/token-shop');
