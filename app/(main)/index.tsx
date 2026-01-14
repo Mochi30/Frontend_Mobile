@@ -1,9 +1,10 @@
-// app/index.tsx
+﻿// app/index.tsx
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { connect, MqttClient } from 'mqtt';
+import { onValue, ref } from 'firebase/database';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -20,6 +21,7 @@ import { LineChart } from 'react-native-chart-kit';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { useApp } from '../../lib/appContext';
+import { FIREBASE_IOT_PATH, getFirebaseDb } from '../../lib/firebase';
 
 type Range = 'daily' | 'weekly' | 'monthly';
 
@@ -34,6 +36,11 @@ const COLORS = {
 };
 
 const screenWidth = Dimensions.get('window').width - 32; // padding 16 kiri+kanan
+
+const toNumber = (value: unknown, fallback: number) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : fallback;
+};
 
 // ====== TIPE DATA ======
 interface RealtimeData {
@@ -155,6 +162,27 @@ const DashboardScreen = () => {
       setChartLoading(false);
     }
   };
+
+  
+  // ===== Firebase RTDB: realtime telemetry =====
+  useEffect(() => {
+    const db = getFirebaseDb();
+    if (!db) return;
+    const iotRef = ref(db, FIREBASE_IOT_PATH);
+    const unsubscribe = onValue(iotRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      setRealtime((prev) => ({
+        watt: toNumber(data.power, prev.watt),
+        volt: toNumber(data.voltage, prev.volt),
+        ampere: toNumber(data.current, prev.ampere),
+        todayKwh: toNumber(data.energy_kwh, prev.todayKwh),
+        limitKwh: prev.limitKwh,
+        estCostPerHour: prev.estCostPerHour,
+      }));
+    });
+    return () => unsubscribe();
+  }, []);
 
   // ===== MQTT: realtime telemetry =====
   useEffect(() => {
@@ -846,3 +874,6 @@ const styles = StyleSheet.create({
 });
 
 export default DashboardScreen;
+
+
+

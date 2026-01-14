@@ -54,6 +54,24 @@ export default function PaymentMethodScreen() {
   const [selected, setSelected] = useState<MethodId>('gopay');
   const [processing, setProcessing] = useState(false);
 
+  const pollPaymentStatus = async (referenceId: string) => {
+    let status = 'PENDING';
+    let token = '';
+
+    for (let i = 0; i < 6; i += 1) {
+      try {
+        const statusRes = await api.get('/payments/status', { params: { referenceId } });
+        status = String(statusRes.data?.status || status);
+        token = String(statusRes.data?.token || '');
+        if (status && status.toUpperCase() !== 'PENDING') break;
+      } catch {}
+
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+
+    return { status, token };
+  };
+
   const handlePay = async () => {
     if (!selected) {
       Alert.alert(t('methodNotSelectedTitle'), t('methodNotSelectedMsg'));
@@ -85,15 +103,10 @@ export default function PaymentMethodScreen() {
         throw new Error(t('paymentFailed'));
       }
 
+      console.log('Midtrans paymentUrl:', paymentUrl);
       await WebBrowser.openBrowserAsync(String(paymentUrl));
 
-      let status = 'PENDING';
-      let token = '';
-      try {
-        const statusRes = await api.get('/payments/status', { params: { referenceId } });
-        status = String(statusRes.data?.status || status);
-        token = String(statusRes.data?.token || '');
-      } catch {}
+      const { status, token } = await pollPaymentStatus(String(referenceId || ''));
 
       router.replace({
         pathname: '/(main)/payment-success',

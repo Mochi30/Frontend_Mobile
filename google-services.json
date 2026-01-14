@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "60573110750",
+    "firebase_url": "https://iot-semhas-4ec13-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "iot-semhas-4ec13",
+    "storage_bucket": "iot-semhas-4ec13.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:60573110750:android:985743533757b972abcd4f",
+        "android_client_info": {
+          "package_name": "com.moch30.apptwo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCw1KIaS7zY2--hXOiyo5WL321O3xa7qDs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

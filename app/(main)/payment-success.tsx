@@ -2,7 +2,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Alert, ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
@@ -40,8 +41,10 @@ export default function PaymentSuccessScreen() {
     String(status || (token ? 'SUCCESS' : 'PENDING'))
   );
   const [currentToken, setCurrentToken] = useState(String(token || ''));
+  const redirectRef = useRef(false);
 
-  const statusUpper = String(currentStatus || '').toUpperCase();
+  const normalizeStatus = (value: unknown) => String(value || '').trim().toUpperCase();
+  const statusUpper = normalizeStatus(currentStatus);
   const isSuccess = statusUpper === 'SUCCESS' || statusUpper === 'REDEEMED';
   const isPending = statusUpper === 'PENDING';
   const isFailed = !isSuccess && !isPending;
@@ -87,6 +90,51 @@ export default function PaymentSuccessScreen() {
       setChecking(false);
     }
   };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const referenceId = String(ref || '').trim();
+      if (!referenceId || isSuccess) return () => {};
+
+      let active = true;
+      const stopAt = Date.now() + 60000;
+
+      const check = async () => {
+        if (!active) return;
+        try {
+          const res = await api.get('/payments/status', { params: { referenceId } });
+          const nextStatus = normalizeStatus(res.data?.status || currentStatus);
+          const nextToken = String(res.data?.token || '');
+          setCurrentStatus(nextStatus);
+          if (nextToken) setCurrentToken(nextToken);
+        } catch {}
+
+        if (Date.now() > stopAt) active = false;
+      };
+
+      check();
+      const interval = setInterval(check, 3000);
+      return () => {
+        active = false;
+        clearInterval(interval);
+      };
+    }, [ref, isSuccess, currentStatus])
+  );
+
+  useEffect(() => {
+    if (!isSuccess || redirectRef.current) return;
+    redirectRef.current = true;
+    const timer = setTimeout(() => {
+      router.replace({
+        pathname: '/(main)/history',
+        params: {
+          ...(roomId && String(roomId).trim() ? { roomId: String(roomId).trim() } : {}),
+          ...(ref && String(ref).trim() ? { openRef: String(ref).trim() } : {}),
+        },
+      });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [isSuccess, ref, roomId, router]);
 
   const handleBack = () => {
     router.replace('/(main)/token-shop');

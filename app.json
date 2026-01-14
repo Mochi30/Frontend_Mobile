@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "app_two",
+    "name": "Hetrik",
     "slug": "app_two",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-Hetrik.png",
     "scheme": "apptwo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -14,12 +14,17 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "foregroundImage": "./assets/images/logo-Hetrik.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.moch30.app_two"
     },
     "web": {
       "output": "static",
@@ -49,6 +54,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8e0ad7ce-5d68-4c6f-b495-1f50bd994d97"
+      }
+    },
+    "owner": "moch30"
   }
 }
